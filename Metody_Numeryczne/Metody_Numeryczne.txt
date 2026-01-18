@@ -1,0 +1,583 @@
+ŒCIE¯KA: C:\Users\Rafimaniaak\Downloads\Metody_Numeryczne\zad1_schemat_hornera.py
+------------------------------------------------------------------------------------
+# Funkcja obliczaj¹ca wartoœæ wielomianu w punkcie metod¹ Hornera
+def horner_wartosc(wsp, x):
+    # wsp – lista wspó³czynników wielomianu od najwy¿szej potêgi
+    # x – punkt, w którym obliczamy wartoœæ
+    wynik = wsp[0]  # zaczynamy od pierwszego wspó³czynnika
+    for a in wsp[1:]:  # przechodzimy przez resztê wspó³czynników
+        wynik = wynik * x + a  # schemat Hornera
+    return wynik
+
+# Przyk³adowy wielomian: W(x) = 2x3 - 3x2 + 5x - 7
+wspolczynniki = [2, -3, 5, -7]
+x0 = 3  # punkt, w którym obliczamy wartoœæ
+
+# Wywo³anie funkcji i wynik
+print(f"W({x0}) = {horner_wartosc(wspolczynniki, x0)}")
+
+
+ŒCIE¯KA: C:\Users\Rafimaniaak\Downloads\Metody_Numeryczne\zad2_schemat_hornera.py
+------------------------------------------------------------------------------------
+# Funkcja realizuj¹ca dzielenie wielomianu przez dwumian (x - c)
+def horner_dzielenie(wsp, c):
+    # wsp – wspó³czynniki wielomianu od najwy¿szej potêgi
+    # c – wartoœæ z dwumianu (x - c)
+
+    n = len(wsp)  # liczba wspó³czynników
+    b = [wsp[0]]  # pierwszy wspó³czynnik przenosimy bez zmian
+
+    # Dla ka¿dego kolejnego wspó³czynnika stosujemy schemat Hornera
+    for i in range(1, n):
+        b.append(wsp[i] + b[i - 1] * c)
+
+    reszta = b.pop()  # ostatni element to reszta z dzielenia
+    return b, reszta  # zwracamy iloraz i resztê
+
+
+# Przyk³adowy wielomian: W(x) = 2x3 - 3x2 + 5x - 7
+# Dzielimy przez (x - 2)
+wspolczynniki = [2, -3, 5, -7]
+c = 2
+
+# Wywo³anie funkcji
+iloraz, reszta = horner_dzielenie(wspolczynniki, c)
+
+# Wyniki
+print("Iloraz wielomianu:", iloraz)
+print("Reszta:", reszta)
+
+
+ŒCIE¯KA: C:\Users\Rafimaniaak\Downloads\Metody_Numeryczne\zad3_bisekcja.py
+-----------------------------------------------------------------------------
+# Funkcja, której pierwiastek chcemy znaleŸæ
+def f(x):
+    return x**3 + x - 1  # równanie: x3 + x - 1 = 0
+
+# Implementacja metody bisekcji
+def bisekcja(a, b, E):
+    # Sprawdzenie, czy funkcja zmienia znak w przedziale [a, b]
+    if f(a) * f(b) >= 0:
+        print("Brak zmiany znaku – metoda bisekcji nie mo¿e byæ zastosowana.")
+        return None
+
+    # G³ówna pêtla – wykonujemy, a¿ przedzia³ bêdzie mniejszy ni¿ dok³adnoœæ E
+    while (b - a) / 2 > E:
+        c = (a + b) / 2  # punkt œrodkowy
+        if f(c) == 0:    # jeœli trafimy dok³adnie w pierwiastek
+            return c
+        elif f(a) * f(c) < 0:
+            b = c  # pierwiastek jest w lewej po³owie
+        else:
+            a = c  # pierwiastek jest w prawej po³owie
+
+    # Zwracamy œrodek przedzia³u jako przybli¿ony pierwiastek
+    return (a + b) / 2
+
+# Dane wejœciowe
+a, b, E = 0, 1, 0.01
+
+# Wywo³anie metody
+pierwiastek = bisekcja(a, b, E)
+
+# Wynik
+print(f"Pierwiastek równania x^3 + x - 1 = 0 w przedziale [0,1]: {pierwiastek:.4f}")
+
+
+ŒCIE¯KA: C:\Users\Rafimaniaak\Downloads\Metody_Numeryczne\zad4_metoda_stycznych.py
+-------------------------------------------------------------------------------------
+# ============================================================
+#  Zadanie 4 – metoda stycznych (Newtona)
+#  Równanie: sin(x) – 1/2 x = 0
+#  Cel: znalezienie dodatniego pierwiastka równania
+#
+#  Metoda Newtona u¿ywa wzoru:
+#        x_{n+1} = x_n - f(x_n) / f'(x_n)
+#
+#  Wymaga:
+#   - funkcji f(x)
+#   - pochodnej f'(x)
+#   - dobrego punktu startowego x0
+#
+#  Wybór x0 opiera siê na teœcie: f(x0) * f''(x0) > 0
+#  Test gwarantuje zbie¿noœæ metody w odpowiedni¹ stronê.
+# ============================================================
+
+import math
+from sympy import Symbol
+
+x = Symbol('x')
+
+
+def newton(f, df, x0, eps):
+    """
+    Implementacja metody stycznych (Newtona).
+    f  – funkcja
+    df – pochodna funkcji
+    x0 – punkt startowy
+    eps – ¿¹dana dok³adnoœæ
+
+    Zwraca:
+        przybli¿ony pierwiastek równania
+    """
+    print("\n=== Metoda Newtona ===")
+    x = x0  # bie¿¹cy punkt startowy
+    iteration = 0
+
+    while True:
+        iteration += 1
+
+        # ------------------------------------------------------
+        # Obliczamy nastêpne przybli¿enie wed³ug wzoru Newtona:
+        # x_new = x - f(x) / f'(x)
+        # ------------------------------------------------------
+        x_new = x - f(x) / df(x)
+
+        print(f"Iteracja {iteration}: x = {x_new}")
+
+        # ------------------------------------------------------
+        # Sprawdzamy, czy ró¿nica pomiêdzy kolejnymi wartoœciami
+        # jest mniejsza od zadanej dok³adnoœci eps.
+        # Jeœli tak – koñczymy iteracje.
+        # ------------------------------------------------------
+        if abs(x_new - x) < eps:
+            return x_new
+
+        # przechodzimy do kolejnej iteracji
+        x = x_new
+
+
+# Definicja funkcji z zadania
+f4 = lambda x: math.sin(x) - 0.5 * x
+df4 = lambda x: math.cos(x) - 0.5   # pochodna
+d2f4 = lambda x: -math.sin(x)       # druga pochodna
+
+# Przedzia³, w którym podejrzewamy pierwiastek
+a = 1.0
+b = 3.0
+
+# --------------------------------------------------------------
+# Sprawdzamy warunek zmian znaku:
+# f(a) * f(b) < 0  › w przedziale istnieje pierwiastek
+# --------------------------------------------------------------
+if f4(a) * f4(b) >= 0:
+    raise ValueError("f(a)*f(b) >= 0 – równanie mo¿e nie mieæ pierwiastka na [a,b]!")
+
+# --------------------------------------------------------------
+# Wybór punktu startowego x0.
+# U¿ywamy zasady:
+#     f(x0) * f''(x0) > 0
+#
+# Jeœli spe³nione dla a › wybieramy a
+# Jeœli spe³nione dla b › wybieramy b
+# --------------------------------------------------------------
+if f4(a) * d2f4(a) > 0:
+    x0 = a
+elif f4(b) * d2f4(b) > 0:
+    x0 = b
+else:
+    raise ValueError("Nie mo¿na wybraæ x0 – warunek f(x0)*f''(x0)>0 nie jest spe³niony.")
+
+print(f"Wybrany punkt startowy x0 = {x0}")
+
+# Uruchamiamy metodê Newtona
+root4 = newton(f4, df4, x0, 0.01)
+
+print(f"\nPierwiastek zadania 4 = {root4}")
+
+
+
+ŒCIE¯KA: C:\Users\Rafimaniaak\Downloads\Metody_Numeryczne\zad5_metoda_siecznych.py
+-------------------------------------------------------------------------------------
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Zadanie 5 – metoda siecznych (du¿o wyjaœnieñ)
+Równanie: f(x) = x^3 + x^2 - 3x - 3
+Cel: znaleŸæ pierwiastek na przedziale [a,b] z dok³adnoœci¹ eps = 1e-4
+Metoda: sieczne (secant method)
+Uwagi:
+- Metoda siecznych wymaga dwóch pocz¹tkowych przybli¿eñ x0 i x1.
+- Nie wymaga wiedzy o pochodnej, u¿ywa przybli¿enia stycznej miêdzy punktami.
+- Trzeba sprawdziæ, czy f(a)*f(b) < 0 (zmiana znaku) – daje pewnoœæ istnienia pierwiastka.
+"""
+
+import math
+from sympy import symbols, lambdify
+
+def secant_method(f, x0, x1, eps=1e-4, max_iter=200):
+    """
+    Implementacja metody siecznych:
+    - f: callable (funkcja)
+    - x0, x1: dwa pocz¹tkowe przybli¿enia
+    - eps: kryterium stopu (dla wartoœci funkcji lub dla zmiany x)
+    - max_iter: limit iteracji
+    Zwraca: (root, iterations)
+    """
+    print("\n=== Metoda siecznych ===")
+    f0 = f(x0)
+    f1 = f(x1)
+    print(f"Pocz¹tkowe: x0={x0}, f(x0)={f0}; x1={x1}, f(x1)={f1}")
+
+    # Jeœli któryœ z pocz¹tkowych punktów ju¿ spe³nia kryterium, zwracamy go
+    if abs(f0) < eps:
+        return x0, 0
+    if abs(f1) < eps:
+        return x1, 0
+
+    for i in range(1, max_iter+1):
+        denom = (f1 - f0)
+        # Bezpieczeñstwo: zapobiegamy dzieleniu przez zero
+        if denom == 0:
+            raise ZeroDivisionError("Ró¿nica f1-f0 jest zerowa – metoda siecznych zawodzi (dzielenie przez 0).")
+
+        # Regu³a siecznych (przybli¿enie stycznej przez punkty (x0,f0) i (x1,f1))
+        x2 = x1 - f1 * (x1 - x0) / denom
+        f2 = f(x2)
+
+        print(f"Iteracja {i}: x_new={x2}, f(x_new)={f2}")
+
+        # Kryterium stopu: ma³a wartoœæ funkcji lub ma³a zmiana x
+        if abs(f2) < eps or abs(x2 - x1) < eps:
+            return x2, i
+
+        # Przesuwamy punkty: (x_{n-1}, x_n) <- (x_n, x_{n+1})
+        x0, f0 = x1, f1
+        x1, f1 = x2, f2
+
+    raise RuntimeError("Nie osi¹gniêto zbie¿noœci w zadanym limicie iteracji.")
+
+
+def main():
+    # Definicja symboliczna (u¿yta tylko do czytelnoœci) i konwersja do funkcji numerycznej
+    x = symbols('x')
+    expr = x**3 + x**2 - 3*x - 3
+    f = lambdify(x, expr, 'math')  # funkcja numeryczna do szybkich obliczeñ
+
+    # Przedzia³ poszukiwañ (wg polecenia)
+    a = 1.0
+    b = 2.0
+    eps = 1e-4
+
+    # Sprawdzamy warunek zmiany znaku – daje gwarancjê istnienia pierwiastka wewn¹trz przedzia³u
+    print(f"Sprawdzanie zmiany znaku: f(a)*f(b) = {f(a)*f(b)}")
+    if f(a) * f(b) >= 0:
+        raise ValueError("Brak zmiany znaku na [a,b] – metoda siecznych mo¿e nie byæ odpowiednia.")
+
+    # Zwykle dobr¹ praktyk¹ jest u¿ycie koñców przedzia³u jako dwóch punktów startowych
+    x0 = a
+    x1 = b
+
+    root, iterations = secant_method(f, x0, x1, eps=eps)
+    print(f"\nZnaleziony pierwiastek ? {root} po {iterations} iteracjach")
+
+
+if __name__ == '__main__':
+    main()
+
+
+
+ŒCIE¯KA: C:\Users\Rafimaniaak\Downloads\Metody_Numeryczne\zad6_metoda_falsi.py
+---------------------------------------------------------------------------------
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Zadanie 6 – metoda falsi (regula falsi) z objaœnieniami
+Równanie: 3x - cos(x) - 1 = 0
+Cel: znaleŸæ pierwiastek z dok³adnoœci¹ eps = 1e-5
+Metoda: Regula falsi (fa³szywa pozycja) – wariant metody siecznych, zachowuj¹cy brzeg przedzia³u
+Uwagi:
+- Wymagany warunek: f(a)*f(b) < 0
+- Algorytm znajduje punkt przeciêcia prostej ³¹cz¹cej (a,f(a)) i (b,f(b)) z osi¹ OX,
+  po czym aktualizuje przedzia³ zachowuj¹c zmianê znaku.
+"""
+
+import math
+from sympy import symbols, cos, lambdify
+
+def false_position(f, a, b, eps=1e-5, max_iter=500):
+    """Implementacja regu³y falsi (regula falsi)."""
+    print("\n=== Metoda falsi (regula falsi) ===")
+    fa = f(a); fb = f(b)
+    print(f"Start: a={a}, f(a)={fa}; b={b}, f(b)={fb}")
+
+    if fa * fb >= 0:
+        raise ValueError("Brak zmiany znaku na przedziale - metoda falsi nie mo¿e byæ zastosowana.")
+
+    for i in range(1, max_iter+1):
+        # Punkt przeciêcia prostej z osi¹ OX (wzór regu³y falsi):
+        x = (a*fb - b*fa) / (fb - fa)
+        fx = f(x)
+
+        print(f"Iteracja {i}: x={x}, f(x)={fx}")
+
+        # Jeœli wartoœæ funkcji w x jest ju¿ wystarczaj¹co ma³a – zakoñcz
+        if abs(fx) < eps:
+            return x, i
+
+        # Aktualizacja przedzia³u: zachowujemy podprzedzia³, w którym funkcja zmienia znak
+        if fa * fx < 0:
+            b, fb = x, fx  # zmiana znaku wystêpuje miêdzy a i x
+        else:
+            a, fa = x, fx  # zmiana znaku wystêpuje miêdzy x i b
+
+    raise RuntimeError("Nie osi¹gniêto zbie¿noœci w limicie iteracji.")
+
+
+def main():
+    x = symbols('x')
+    expr = 3*x - cos(x) - 1
+    f = lambdify(x, expr, 'math')
+
+    a = 0.25
+    b = 0.75
+    eps = 1e-5
+
+    print(f"Sprawdzanie zmiany znaku: f(a)*f(b) = {f(a)*f(b)}")
+    if f(a) * f(b) >= 0:
+        raise ValueError("Brak zmiany znaku - metoda falsi nie mo¿e byæ zastosowana.")
+
+    root, iterations = false_position(f, a, b, eps=eps)
+    print(f"\nZnaleziony pierwiastek ? {root} po {iterations} iteracjach")
+
+
+if __name__ == '__main__':
+    main()
+
+
+
+ŒCIE¯KA: C:\Users\Rafimaniaak\Downloads\Metody_Numeryczne\zad7_metoda_trapezow.py
+------------------------------------------------------------------------------------
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Zadanie 7 – metoda trapezów (ca³kowanie numeryczne) z objaœnieniami
+Zadanie: obliczyæ ?_0^1 sqrt(1+x) dx za pomoc¹ metody trapezów
+Parametry: krok h = 1/3
+Uwagi i kroki obliczeñ:
+- Sprawdzamy, czy krok h dzieli dok³adnie przedzia³ [a,b].
+- Obliczamy sumê brzegów i sumê punktów wewnêtrznych wed³ug formu³y z³o¿onej metody trapezów.
+- Dodatkowo liczymy analityczn¹ ca³kê do porównania oraz przybli¿one oszacowanie b³êdu
+  wykorzystuj¹c maksymaln¹ wartoœæ |f''(x)| na przedziale (obliczon¹ numerycznie).
+"""
+
+import math
+import numpy as np
+from sympy import symbols, sqrt, diff, lambdify
+
+def trapezoidal_composite(f, a, b, h):
+    """Z³o¿ona metoda trapezów z krokiem h."""
+    n_float = (b - a) / h
+    if abs(n_float - round(n_float)) > 1e-12:
+        raise ValueError("Krok h nie dzieli dok³adnie przedzia³u [a,b].")
+    n = int(round(n_float))
+
+    xs = [a + i*h for i in range(n+1)]
+    ys = [f(x) for x in xs]
+    # Regu³a trapezów (z³o¿ona)
+    return h * (0.5*ys[0] + sum(ys[1:-1]) + 0.5*ys[-1])
+
+
+def main():
+    x = symbols('x')
+    expr = sqrt(1 + x)
+    f = lambdify(x, expr, 'math')
+
+    # Druga pochodna symbolicznie (u¿yta do oszacowania b³êdu)
+    d2_expr = diff(expr, x, 2)
+    d2f = lambdify(x, d2_expr, 'math')
+
+    a = 0.0
+    b = 1.0
+    h = 1.0 / 3.0  # zadane w poleceniu
+
+    print("\n--- Zadanie 7: metoda trapezów ---")
+    print(f"Przedzia³: [{a}, {b}], krok h = {h}")
+
+    approx = trapezoidal_composite(f, a, b, h)
+    # Ca³ka analityczna ? sqrt(1+x) dx = (2/3) (1+x)^{3/2}
+    exact = (2.0/3.0) * ((1 + b)**1.5 - (1 + a)**1.5)
+
+    # Oszacowanie b³êdu: (b-a)/12 * h^2 * max |f''(x)| (przybli¿one dla z³o¿onej regu³y)
+    xs = np.linspace(a, b, 1001)
+    max_f2 = max(abs(d2f(xx)) for xx in xs)
+    error_bound = ((b - a) / 12.0) * (h**2) * max_f2
+
+    print(f"Przybli¿enie (trapezy): {approx}")
+    print(f"Wartoœæ dok³adna (analitycznie): {exact}")
+    print(f"B³¹d bezwzglêdny: {abs(exact - approx)}")
+    print(f"Przybli¿one oszacowanie b³êdu: {error_bound}")
+
+
+if __name__ == '__main__':
+    main()
+
+
+
+ŒCIE¯KA: C:\Users\Rafimaniaak\Downloads\Metody_Numeryczne\zad8_metoda_prostokatow.py
+---------------------------------------------------------------------------------------
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Zadanie 8 – metoda prostok¹tów œrodkowych (ca³kowanie numeryczne) z objaœnieniami
+Zadanie: obliczyæ ?_1^4 (0.06 x^2 + 2) dx przy u¿yciu metody prostok¹tów œrodkowych
+Parametry: n = 3 podprzedzia³y (st¹d h = 1)
+Uwagi:
+- Metoda œrodkowych prostok¹tów u¿ywa wartoœci funkcji w punktach œrodkowych podprzedzia³ów.
+- Porównujemy wynik z ca³k¹ analityczn¹ (³atwo obliczaln¹).
+"""
+
+import math
+from sympy import symbols, lambdify, S
+
+def midpoint_composite(f, a, b, n):
+    """Z³o¿ona metoda prostok¹tów œrodkowych."""
+    if n <= 0 or not isinstance(n, int):
+        raise ValueError("n musi byæ dodatni¹ liczb¹ ca³kowit¹.")
+    h = (b - a) / n
+    mids = [a + (i+0.5)*h for i in range(n)]
+    return h * sum(f(xm) for xm in mids)
+
+
+def main():
+    x = symbols('x')
+    expr = S('0.06')*x**2 + 2
+    f = lambdify(x, expr, 'math')
+
+    a = 1.0
+    b = 4.0
+    n = 3  # zadane
+
+    print("\n--- Zadanie 8: metoda prostok¹tów œrodkowych ---")
+    print(f"Przedzia³: [{a}, {b}], liczba podprzedzia³ów n = {n}")
+
+    approx = midpoint_composite(f, a, b, n)
+    # Ca³ka analityczna: ? (0.06 x^2 + 2) dx = 0.02 x^3 + 2 x
+    exact = (0.02 * b**3 + 2*b) - (0.02 * a**3 + 2*a)
+
+    # Punkty œrodkowe, dla jasnoœci wypisujemy je
+    h = (b - a) / n
+    mids = [a + (i+0.5)*h for i in range(n)]
+
+    print(f"Punkty œrodkowe: {mids}")
+    print(f"Przybli¿enie (prostok¹ty œrodkowe): {approx}")
+    print(f"Wartoœæ dok³adna (analitycznie): {exact}")
+    print(f"B³¹d bezwzglêdny: {abs(exact - approx)}")
+
+
+if __name__ == '__main__':
+    main()
+
+
+
+ŒCIE¯KA: C:\Users\Rafimaniaak\Downloads\Metody_Numeryczne\zad9_metoda_parabol.py
+-----------------------------------------------------------------------------------
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Zadanie 9 – regu³a Simpsona (metoda parabol) z objaœnieniami
+Zadanie: obliczyæ ?_0^1 (sin(x) e^{-3x} + x^3) dx przy u¿yciu regu³y Simpsona
+Parametry: n = 2 (liczba podprzedzia³ów musi byæ parzysta)
+Uwagi:
+- Regu³a Simpsona wymaga parzystej liczby podprzedzia³ów n.
+- Dla porównania obliczamy równie¿ wartoœæ referencyjn¹ przy u¿yciu bardzo du¿ego n_ref.
+- Obliczamy równie¿ przybli¿one oszacowanie b³êdu u¿ywaj¹c max |f^{(4)}(x)|.
+"""
+
+import math
+import numpy as np
+from sympy import symbols, sin, exp, diff, lambdify
+
+def simpson_composite(f, a, b, n):
+    """Z³o¿ona regu³a Simpsona (n musi byæ parzyste)."""
+    if n % 2 != 0:
+        raise ValueError("n musi byæ parzyste dla regu³y Simpsona.")
+    h = (b - a) / n
+    xs = [a + i*h for i in range(n+1)]
+    s = f(xs[0]) + f(xs[-1])
+    for i in range(1, n):
+        coef = 4 if i % 2 == 1 else 2
+        s += coef * f(xs[i])
+    return (h / 3.0) * s
+
+
+def main():
+    x = symbols('x')
+    expr = sin(x)*exp(-3*x) + x**3
+    f = lambdify(x, expr, 'math')
+
+    # Czwarta pochodna symboliczna s³u¿y do oszacowania b³êdu Simpsona
+    d4_expr = diff(expr, x, 4)
+    d4f = lambdify(x, d4_expr, 'math')
+
+    a = 0.0
+    b = 1.0
+    n = 2  # zadane w poleceniu
+
+    print("\n--- Zadanie 9: regu³a Simpsona ---")
+    print(f"Przedzia³: [{a}, {b}], n = {n}")
+
+    approx = simpson_composite(f, a, b, n)
+
+    # Obliczmy wartoœæ referencyjn¹ przez bardzo drobne Simpsona (n_ref du¿e i parzyste)
+    n_ref = 4000
+    simpson_ref = simpson_composite(f, a, b, n_ref)
+
+    # Oszacowanie b³êdu poprzez max |f^{(4)}(x)| obliczone numerycznie na siatce
+    xs = np.linspace(a, b, 2001)
+    max_f4 = max(abs(d4f(xx)) for xx in xs)
+    error_bound = ((b - a)**5) / (180.0 * (n**4)) * max_f4
+
+    print(f"Przybli¿enie Simpsona (n={n}): {approx}")
+    print(f"Wartoœæ referencyjna (n_ref={n_ref}): {simpson_ref}")
+    print(f"Rzeczywisty b³¹d (porównanie z referencj¹): {abs(simpson_ref - approx)}")
+    print(f"Przybli¿one oszacowanie b³êdu (na podstawie max|f^(4)|): {error_bound}")
+
+
+if __name__ == '__main__':
+    main()
+
+
+
+ŒCIE¯KA: C:\Users\Rafimaniaak\Downloads\Metody_Numeryczne\zad10_interpolacja.py
+----------------------------------------------------------------------------------
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Zadanie 10 – interpolacja wielomianowa (Lagrange)
+
+Zadanie:
+Dla zestawu wêz³ów interpolacji:
+P1 = (1, 5), P2 = (2, 7), P3 = (3, 6)
+znaleŸæ funkcjê interpoluj¹c¹.
+
+Uwagi:
+- Dla trzech punktów otrzymujemy wielomian stopnia co najwy¿ej 2.
+- Obliczenia wykonujemy symbolicznie przy u¿yciu biblioteki SymPy.
+"""
+
+import sympy as sp
+
+
+def main():
+    # Zmienna symboliczna
+    x = sp.symbols('x')
+
+    # Punkty interpolacji
+    points = [(1, 5), (2, 7), (3, 6)]
+
+    print("\n--- Zadanie 10: interpolacja wielomianem Lagrange'a ---")
+    print("Punkty interpolacji:", points)
+
+    # Wyznaczenie wielomianu interpolacyjnego
+    P = sp.interpolate(points, x)
+
+    print("\nWielomian interpoluj¹cy:")
+    print(P)
+
+    print("\nPostaæ rozwiniêta:")
+    print(sp.expand(P))
+
+
+if __name__ == '__main__':
+    main()
